@@ -4,3 +4,4 @@ apk-sign/
 *.keystore
 *.log
 cf_token.txt
+.wrangler/
