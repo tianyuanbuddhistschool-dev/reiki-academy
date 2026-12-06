@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0a08">
+<title>Usui Reiki 四級教學系統 · 神聖本源</title>
+<meta name="description" content="Usui Reiki 一至三級教材結構化導讀：基礎、符號與遠距、ART、導師。可離線閱讀、書籤、進度追蹤。">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/assets/icon-192.png">
+<link rel="apple-touch-icon" href="/assets/icon-192.png">
+<link rel="stylesheet" href="/assets/app.css">
+</head>
+<body>
+
+<!-- 免責確認 gate -->
+<div class="gate" id="gate" style="display:none">
+  <div class="gate-card">
+    <div class="lv-no" style="color:var(--gold);font-size:12px;letter-spacing:.18em;font-weight:700">進入前請先閱讀</div>
+    <h2>使用說明與免責</h2>
+    <p>本系統為 Usui Reiki 教材的<b>結構化導讀</b>，內容按公開教材重新整理並標註來源，<b>並非原文轉載</b>。教材版權屬 freereikicourse.com 及 Rosemary Owen 所有。</p>
+    <p>靈氣屬<b>輔助身心覺察與放鬆</b>，不能替代正規醫療診斷、藥物治療或專業心理諮商。如有身體不適或急症警訊，請先尋求專業醫療評估。</p>
+    <p>本系統<b>不提供在線點化、證書頒發或治療保證</b>。任何效果均屬個人主觀體驗，因人而異。</p>
+    <button class="gate-accept" id="gateAccept">我明白，進入系統</button>
+  </div>
+</div>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-seal">靈</div>
+    <div class="brand-text">
+      <b>Usui Reiki 四級教學</b>
+      <small>神聖本源 · 隨身修習</small>
+    </div>
+  </div>
+  <button class="icon-btn" id="themeBtn" aria-label="切換主題">日間</button>
+</header>
+
+<main>
+  <!-- 首頁 -->
+  <section class="page active" id="page-home">
+    <h1>四級修習路徑</h1>
+    <p class="lede">由基礎到導師，按自己節奏閱讀。進度同書籤自動存喺本機，離線都睇到。</p>
+    <div id="home-total" style="color:var(--green);font-size:13px;margin-bottom:12px"></div>
+    <div class="level-grid" id="home-grid"></div>
+    <div class="card" style="margin-top:22px">
+      <h3>使用提示</h3>
+      <p style="color:var(--muted);font-size:14px;margin:6px 0">首次進入需確認免責聲明。右下角「神聖本源」是 963Hz 背景音樂開關，手機需先觸碰畫面一次才會播放。所有進度只存本機，可喺「設定」匯出備份。</p>
+    </div>
+  </section>
+
+  <!-- 章節列表 -->
+  <section class="page" id="page-levels">
+    <div class="reader-head">
+      <button class="back-btn" id="levelBack">← 返回</button>
+      <span class="offline-chip">離線閱讀</span>
+    </div>
+    <h1 id="level-title">—</h1>
+    <p class="lede" id="level-sub"></p>
+    <div class="progress-track"><div class="progress-fill" id="level-progress"></div></div>
+    <div class="lv-meta"><span id="level-meta">—</span></div>
+    <div class="mod-list" id="level-list" style="margin-top:16px"></div>
+  </section>
+
+  <!-- 閱讀器 -->
+  <section class="page" id="page-reader">
+    <div class="reader-head">
+      <button class="back-btn" id="readerBack">← 章節列表</button>
+      <span class="offline-chip">離線閱讀</span>
+    </div>
+    <h1 class="reader-title" id="reader-title">—</h1>
+    <div class="reader-source" id="reader-source"></div>
+    <div class="card"><h3>本章導讀</h3><p id="reader-summary"></p></div>
+    <div class="card"><h3>學習要點</h3><ul class="points" id="reader-points"></ul></div>
+    <div class="reader-nav">
+      <button id="prevBtn">← 上一章</button>
+      <button id="readerMark">☆ 收藏</button>
+      <button id="markReadBtn" class="mark-read">標記已讀</button>
+      <button id="nextBtn">下一章 →</button>
+    </div>
+  </section>
+
+  <!-- 搜尋 -->
+  <section class="page" id="page-search">
+    <h1>全文搜尋</h1>
+    <p class="lede">搜尋章節標題、導讀、要點同標籤。輸入至少 2 個字。</p>
+    <input class="search-box" id="searchInput" type="search" placeholder="例如：符號、遠距、點化、水晶…" autocomplete="off">
+    <div id="search-results" style="margin-top:14px"><div class="empty">輸入至少 2 個字開始搜尋</div></div>
+  </section>
+
+  <!-- 書籤 -->
+  <section class="page" id="page-bookmarks">
+    <h1>我的書籤</h1>
+    <p class="lede">已收藏嘅章節，隨時返去溫習。</p>
+    <div id="bookmark-list"></div>
+  </section>
+
+  <!-- 設定 -->
+  <section class="page" id="page-settings">
+    <h1>設定</h1>
+    <p class="lede">所有資料只存本機，唔上傳。記得定期匯出備份。</p>
+    <div class="card">
+      <div class="set-row"><div><div class="k">主題</div><div class="v" id="themeLabel">夜間（黑底金綠）</div></div><button class="switch on" id="themeSwitch">切換</button></div>
+      <div class="set-row"><div><div class="k">神聖本源 · 963Hz</div><div class="v" id="bgmLabel">已靜音</div></div><button class="switch" id="bgmSwitch">開關</button></div>
+    </div>
+    <div class="card">
+      <h3>本機統計</h3>
+      <div class="set-row"><div class="k">已讀章節</div><div class="v" id="statRead">0 章</div></div>
+      <div class="set-row"><div class="k">書籤</div><div class="v" id="statBm">0 個</div></div>
+      <div class="set-row"><div class="k">閱讀事件</div><div class="v" id="statEvents">0 次</div></div>
+    </div>
+    <div class="card">
+      <h3>備份</h3>
+      <p style="color:var(--muted);font-size:13px">匯出 JSON 保存到自己雲碟；匯入可還原進度同書籤。</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="icon-btn" id="exportBtn">匯出備份</button>
+        <button class="icon-btn" id="importBtn">匯入備份</button>
+        <input type="file" id="importFile" accept="application/json" style="display:none">
+        <button class="icon-btn" id="resetBtn" style="color:var(--danger)">清除進度</button>
+      </div>
+    </div>
+    <div class="card" style="font-size:12px;color:var(--muted);line-height:1.8">
+      <b style="color:var(--gold2)">來源與版權</b><br>
+      教材：freereikicourse.com《Reiki Level 1/2/3 Manual》(©2011) 及 Rosemary Owen《Reiki Level 1/2/3》系列。本系統為結構化重構導讀，非原文轉載。<br>
+      免責：靈氣屬輔助身心覺察，不替代醫療診斷與治療。本系統不提供在線點化或證書。<br>
+      版本：<span id="buildTag">V1.0 · 2026-12-06</span>
+    </div>
+  </section>
+</main>
+
+<button class="bgm-pill off" id="bgmPill" aria-label="神聖本源背景音樂開關">靜音</button>
+
+<nav class="tabbar" aria-label="主導覽">
+  <button class="tab active" data-page="home"><span class="ti">首</span>首頁</button>
+  <button class="tab" data-page="levels"><span class="ti">課</span>課程</button>
+  <button class="tab" data-page="search"><span class="ti">尋</span>搜尋</button>
+  <button class="tab" data-page="bookmarks"><span class="ti">藏</span>書籤</button>
+  <button class="tab" data-page="settings"><span class="ti">設</span>設定</button>
+</nav>
+
+<div class="toast" id="toast"></div>
+
+<script src="/assets/content.js"></script>
+<script src="/assets/app.js"></script>
+<script src="/assets/bgm.js" defer></script>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", function () {
+    navigator.serviceWorker.register("/sw.js").catch(function () {});
+  });
+}
+</script>
+</body>
+</html>

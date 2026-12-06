@@ -1,0 +1,17 @@
+{
+  "name": "Usui Reiki 四級教學系統 · 神聖本源",
+  "short_name": "Reiki 四級",
+  "description": "Usui Reiki 一至三級教材結構化導讀，可離線閱讀、書籤、進度追蹤。",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0b0a08",
+  "theme_color": "#0b0a08",
+  "lang": "zh-Hant",
+  "icons": [
+    { "src": "/assets/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/assets/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
