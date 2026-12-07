@@ -5,3 +5,10 @@ apk-sign/
 *.log
 cf_token.txt
 .wrangler/
+
+# deployment artifacts (built output, audio, APK — not source)
+deploy-*/
+.firebase/
+site/audio/
+site/apk/
+site/reiki-academy.apk

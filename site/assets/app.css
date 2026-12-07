@@ -230,4 +230,20 @@ body.offline .offline-chip { display: inline-block; }
   .card { padding: 13px; }
   .points li { font-size: 14px; padding-left: 26px; }
 }
+/* 四語 + 朗讀增強層 */
+.topbar { flex-wrap: wrap; gap: 6px; }
+.topbar select#langSel {
+  background: var(--card); color: var(--gold2);
+  border: 1px solid var(--gold); border-radius: 8px;
+  padding: 4px 6px; font-size: 12px; min-height: 34px;
+  max-width: 45vw;
+}
+.topbar select#langSel option { background: var(--bg); color: var(--gold2); }
+#speakBtn, .speak-mini { transition: background .15s, color .15s; }
+#speakBtn.speaking, .speak-mini.speaking {
+  background: var(--gold); color: var(--bg); font-weight: 700;
+}
+.mod-item { flex-wrap: wrap; }
+.speak-mini { margin-left: auto; }
+
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
