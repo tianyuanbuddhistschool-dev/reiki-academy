@@ -247,3 +247,6 @@ body.offline .offline-chip { display: inline-block; }
 .speak-mini { margin-left: auto; }
 
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+.reader-head { flex-wrap: wrap; }
+#speakBtn, #stopBtn { white-space: nowrap; }

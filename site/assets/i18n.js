@@ -125,7 +125,8 @@
     var sel = $("#langSel");
     if (sel) { sel.value = lang; sel.setAttribute("aria-label", t("langLabel")); }
     var ll = $("#langLabel"); if (ll) ll.textContent = t("langLabel");
-    var sp = $("#speakBtn"); if (sp) sp.textContent = "▶ " + t("speak");
+    if ($("#speakBtn")) setButton(speaking);
+    var st2 = $("#stopBtn"); if (st2) st2.textContent = "■ " + t("stop");
   }
   function rewriteSource() {
     var el = $("#reader-source");
@@ -158,7 +159,7 @@
   }
 
   /* ---------- 朗讀（MP3 + Web Speech 後備） ---------- */
-  var audio = null, currentMid = null, wasBgmOn = false, speaking = false, fallback = false;
+  var audio = null, currentMid = null, wasBgmOn = false, speaking = false, paused = false, fallback = false;
   var BGM_PREF_KEY = "reiki_bgm_pref";
   function bgmPref() {
     try { return localStorage.getItem(BGM_PREF_KEY) === "1"; }
@@ -207,8 +208,8 @@
         title: m.title, artist: m.artist, album: m.album,
         artwork: [{ src: "/assets/icon-192.png", sizes: "192x192", type: "image/png" }]
       });
-      navigator.mediaSession.setActionHandler("play", function () { if (audio) audio.play().catch(function () {}); });
-      navigator.mediaSession.setActionHandler("pause", function () { if (audio) audio.pause(); });
+      navigator.mediaSession.setActionHandler("play", function () { resumeSpeech(); });
+      navigator.mediaSession.setActionHandler("pause", function () { pauseSpeech(); });
       navigator.mediaSession.setActionHandler("stop", function () { stopSpeech(true); });
       navigator.mediaSession.playbackState = "playing";
     } catch (e) {}
@@ -216,10 +217,20 @@
   function setButton(on) {
     speaking = on;
     $$("#speakBtn,.speak-mini").forEach(function (b) {
-      b.textContent = on && b.dataset.mid === currentMid ? ("■ " + t("stop")) :
-        (b.id === "speakBtn" ? "▶ " + t("speak") : "▶");
-      b.classList.toggle("speaking", !!(on && b.dataset.mid === currentMid));
+      var active = !!(on && b.dataset.mid === currentMid);
+      if (b.id === "speakBtn") {
+        b.textContent = !on ? ("▶ " + t("fullRead")) :
+          paused ? ("▶ " + t("resume")) : ("⏸ " + t("pause"));
+      } else {
+        b.textContent = active ? ("■ " + t("stop")) : "▶";
+      }
+      b.classList.toggle("speaking", active);
     });
+    var st = $("#stopBtn");
+    if (st) {
+      st.textContent = "■ " + t("stop");
+      st.style.display = on ? "" : "none";
+    }
   }
   function restoreBgm() {
     // 🔴 唔好用 BGM.isOn() 判斷用戶偏好：duck 時 pause() 已將 on 設 false。
@@ -234,15 +245,42 @@
   function stopSpeech(restore) {
     if (audio) { try { audio.pause(); } catch (e) {} audio.removeAttribute("src"); }
     if ("speechSynthesis" in window) { try { speechSynthesis.cancel(); } catch (e) {} }
-    currentMid = null; fallback = false;
+    currentMid = null; fallback = false; paused = false;
     setButton(false);
     if (restore !== false) restoreBgm();
+  }
+  function pauseSpeech() {
+    if (!speaking || paused) return;
+    if (fallback) {
+      if ("speechSynthesis" in window) { try { speechSynthesis.pause(); } catch (e) {} }
+    } else if (audio && !audio.paused) {
+      try { audio.pause(); } catch (e) {}
+    }
+    paused = true; setButton(true);
+  }
+  function resumeSpeech() {
+    if (!speaking || !paused) return;
+    if (fallback) {
+      if ("speechSynthesis" in window) { try { speechSynthesis.resume(); } catch (e) {} }
+    } else if (audio) {
+      var p2 = audio.play();
+      if (p2 && p2.catch) p2.catch(function () {});
+    }
+    paused = false; setButton(true);
+  }
+  function toggleSpeech() {
+    if (!speaking) {
+      var sb = $("#speakBtn");
+      startSpeech((sb && sb.dataset.mid) || window.__rkReadingId || "");
+      return;
+    }
+    if (paused) resumeSpeech(); else pauseSpeech();
   }
   function startSpeech(mid) {
     if (!mid) return;
     if (currentMid === mid && speaking) { stopSpeech(true); return; }
     stopSpeech(false);
-    currentMid = mid;
+    currentMid = mid; paused = false;
     captureBgmPref();
     wasBgmOn = bgmPref();
     if (window.BGM && window.BGM.isOn()) window.BGM.pause();
@@ -250,7 +288,7 @@
     if (!audio) {
       audio = new Audio();
       audio.preload = "none";
-      audio.addEventListener("ended", function () { if (!fallback) { restoreBgm(); setButton(false); currentMid = null; } });
+      audio.addEventListener("ended", function () { if (!fallback) { paused = false; restoreBgm(); setButton(false); currentMid = null; } });
       audio.addEventListener("error", function () { if (currentMid) webSpeak(currentMid); });
     }
     var al = LANGS[lang].audio;
@@ -289,8 +327,13 @@
       var sb = document.createElement("button");
       sb.id = "speakBtn"; sb.dataset.mid = "";
       sb.style.cssText = "margin-left:auto;background:transparent;color:var(--gold2);border:1px solid var(--gold);border-radius:8px;padding:6px 10px;font-size:12px;min-height:36px";
-      sb.textContent = "▶ " + t("speak");
+      sb.textContent = "▶ " + t("fullRead");
       rh.appendChild(sb);
+      var stb = document.createElement("button");
+      stb.id = "stopBtn";
+      stb.textContent = "■ " + t("stop");
+      stb.style.cssText = "margin-left:6px;background:transparent;color:var(--gold2);border:1px solid var(--gold);border-radius:8px;padding:6px 10px;font-size:12px;min-height:36px;display:none";
+      rh.appendChild(stb);
     }
     decorateList();
   }
@@ -347,8 +390,11 @@
       var b = e.target.closest && e.target.closest(".speak-mini");
       if (b) { e.stopPropagation(); startSpeech(b.dataset.mid); return; }
       if (e.target.closest && e.target.closest("#speakBtn")) {
-        var sb = $("#speakBtn");
-        startSpeech(sb && sb.dataset.mid ? sb.dataset.mid : (window.__rkReadingId || ""));
+        toggleSpeech();
+        return;
+      }
+      if (e.target.closest && e.target.closest("#stopBtn")) {
+        stopSpeech(true);
         return;
       }
       if (e.target.closest && e.target.closest("#bgmPill,#bgmSwitch")) {
@@ -364,7 +410,7 @@
       if (!item || !item.dataset.id) return;
       window.__rkReadingId = item.dataset.id;
       var sb = $("#speakBtn");
-      if (sb) { sb.dataset.mid = item.dataset.id; sb.textContent = "▶ " + t("speak"); }
+      if (sb) { sb.dataset.mid = item.dataset.id; sb.textContent = "▶ " + t("fullRead"); }
       // app.js openModule 係同步執行，事件冒泡完就即刻改來源列
       setTimeout(function () { rewriteSource(); }, 0);
     }, true);
@@ -376,7 +422,7 @@
         window.RK.openModule = function (id) {
           window.__rkReadingId = id;
           var sb = $("#speakBtn");
-          if (sb) { sb.dataset.mid = id; sb.textContent = "▶ " + t("speak"); }
+          if (sb) { sb.dataset.mid = id; sb.textContent = "▶ " + t("fullRead"); }
           var r = orig.apply(this, arguments);
           rewriteSource();
           return r;

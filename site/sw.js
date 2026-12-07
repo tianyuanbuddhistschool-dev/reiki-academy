@@ -4,7 +4,7 @@
  *   kk-audio-v1 — 永久固定，包含 bgm_963.mp3，activate 時唔好刪、唔好 bump
  *   kk-voice-vN — 朗讀 mp3，lazy cache-on-demand，唔預載（避免爆配額）
  */
-var CORE = "kk-core-v3";
+var CORE = "kk-core-v5";
 var AUDIO = "kk-audio-v1";
 var VOICE = "kk-voice-v1";
 
@@ -19,6 +19,13 @@ var CORE_ASSETS = [
 var AUDIO_ASSETS = ["/assets/bgm_963.mp3"];
 
 function isBgm(p) { return /\/assets\/bgm_963\.mp3$/i.test(p); }
+/* 換版即時生效：HTML/CSS/JS 走 network-first，斷網先食 cache。
+   避免每次部署都要用戶手動刷新兩次。 */
+function isFresh(p) {
+  return p === "/" || p === "/index.html" || p === "/sw.js" ||
+    p === "/manifest.webmanifest" || p === "/assets/app.css" ||
+    /^\/assets\/(app|content|bgm|i18n)(-[A-Za-z-]+)?\.js$/.test(p);
+}
 function isVoice(p) { return /^\/audio\/(yue|zh-CN|en|vi)\/[a-z0-9]+-m\d{2}\.mp3$/i.test(p); }
 function validHead(buf) {
   var b = new Uint8Array(buf);
@@ -56,6 +63,7 @@ self.addEventListener("fetch", function (e) {
 
   if (isVoice(p)) { e.respondWith(voiceFirst(req)); return; }
   if (isBgm(p)) { e.respondWith(bgmFirst(req)); return; }
+  if (isFresh(p)) { e.respondWith(networkFirst(req)); return; }
 
   // 其餘：stale-while-revalidate
   e.respondWith(
@@ -71,6 +79,16 @@ self.addEventListener("fetch", function (e) {
     })
   );
 });
+
+function networkFirst(req) {
+  return fetch(req).then(function (res) {
+    if (res && res.status === 200 && res.type === "basic") {
+      var copy = res.clone();
+      caches.open(CORE).then(function (c) { c.put(req, copy); });
+    }
+    return res;
+  }).catch(function () { return caches.match(req); });
+}
 
 /* BGM：原有 cache-first + 假 200 HTML 防護，邏輯原封不動 */
 function bgmFirst(req) {
