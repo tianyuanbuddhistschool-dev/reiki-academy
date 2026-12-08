@@ -4,11 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b0a08">
-<title>Usui Reiki 四級教學系統 · 神聖本源</title>
+<title>Win神靈氣 · Usui Reiki 四級教學</title>
 <meta name="description" content="Usui Reiki 一至三級教材結構化導讀：基礎、符號與遠距、ART、導師。可離線閱讀、書籤、進度追蹤。">
 <link rel="manifest" href="/manifest.webmanifest">
-<link rel="icon" href="/assets/icon-192.png">
-<link rel="apple-touch-icon" href="/assets/icon-192.png">
+<link rel="icon" href="/assets/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/icon-32.png">
+<link rel="icon" type="image/png" sizes="96x96" href="/assets/icon-96.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon-180.png">
 <link rel="stylesheet" href="/assets/app.css">
 </head>
 <body>
@@ -26,20 +29,21 @@
 </div>
 
 <header class="topbar">
-  <div class="brand">
-    <div class="brand-seal">靈</div>
-    <div class="brand-text">
-      <b>Usui Reiki 四級教學</b>
-      <small>神聖本源 · 隨身修習</small>
-    </div>
-  </div>
+  <a class="topbar-mark" href="#" id="homeMark" aria-label="回到首頁">
+    <img src="/assets/logo-mark-192.png" alt="Win神靈氣">
+  </a>
   <button class="icon-btn" id="themeBtn" aria-label="切換主題">日間</button>
 </header>
 
 <main>
   <!-- 首頁 -->
   <section class="page active" id="page-home">
-    <h1>四級修習路徑</h1>
+    <div class="hero-head">
+      <img class="logo-hero" src="/assets/hero-logo-320.png" alt="Win神靈氣" width="152" height="152">
+      <h1 class="hero-title" id="heroTitle">Win神靈氣</h1>
+      <p class="hero-sub" id="heroSub">Usui Reiki 四級教學 · 五語隨身修習</p>
+    </div>
+    <h2>四級修習路徑</h2>
     <p class="lede">由基礎到導師，按自己節奏閱讀。進度同書籤自動存喺本機，離線都睇到。</p>
     <div id="home-total" style="color:var(--green);font-size:13px;margin-bottom:12px"></div>
     <div class="level-grid" id="home-grid"></div>

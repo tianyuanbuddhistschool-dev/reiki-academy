@@ -4,7 +4,7 @@
  *   kk-audio-v1 — 永久固定，包含 bgm_963.mp3，activate 時唔好刪、唔好 bump
  *   kk-voice-vN — 朗讀 mp3，lazy cache-on-demand，唔預載（避免爆配額）
  */
-var CORE = "kk-core-v5";
+var CORE = "kk-core-v8";
 var AUDIO = "kk-audio-v1";
 var VOICE = "kk-voice-v1";
 
@@ -13,7 +13,11 @@ var CORE_ASSETS = [
   "/assets/app.css", "/assets/app.js", "/assets/bgm.js", "/assets/content.js",
   "/assets/i18n.js", "/assets/i18n-yue.js", "/assets/i18n-zh-CN.js",
   "/assets/i18n-en.js", "/assets/i18n-vi.js",
-  "/assets/icon-192.png", "/assets/icon-512.png", "/assets/icon-maskable-512.png",
+  "/assets/favicon.ico", "/assets/icon-32.png", "/assets/icon-96.png",
+  "/assets/icon-144.png", "/assets/icon-192.png", "/assets/icon-256.png",
+  "/assets/icon-384.png", "/assets/icon-512.png",
+  "/assets/apple-touch-icon-180.png", "/assets/icon-maskable-512.png",
+  "/assets/logo-mark-192.png", "/assets/hero-logo-320.png",
   "/manifest.webmanifest"
 ];
 var AUDIO_ASSETS = ["/assets/bgm_963.mp3"];

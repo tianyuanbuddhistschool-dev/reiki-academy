@@ -69,8 +69,9 @@
     [".gate .lv-no", "gateEyebrow"], ["#gate h2", "gateTitle"],
     ["#gate p:nth-of-type(1)", "gateP1"], ["#gate p:nth-of-type(2)", "gateP2"],
     ["#gate p:nth-of-type(3)", "gateP3"], ["#gateAccept", "gateAccept"],
+    ["#heroTitle", "brandName"], ["#heroSub", "brandSub"],
     [".brand-text b", "brandName"], [".brand-text small", "brandSub"],
-    ["#themeBtn", "themeBtn"], ["#page-home h1", "homeTitle"],
+    ["#themeBtn", "themeBtn"], ["#page-home h2", "homeTitle"],
     ["#page-home .lede", "homeLede"], ["#page-home .card h3", "tipTitle"],
     ["#page-home .card p", "tipText"], ["#levelBack", "back"],
     ["#page-reader .back-btn", "back"], ["#page-search h1", "searchTitle"],
@@ -387,6 +388,12 @@
     }
 
     document.addEventListener("click", function (e) {
+      if (e.target.closest && e.target.closest("#homeMark")) {
+        e.preventDefault();
+        var t = document.querySelector('.tab[data-page="home"]');
+        if (t) t.click();
+        return;
+      }
       var b = e.target.closest && e.target.closest(".speak-mini");
       if (b) { e.stopPropagation(); startSpeech(b.dataset.mid); return; }
       if (e.target.closest && e.target.closest("#speakBtn")) {

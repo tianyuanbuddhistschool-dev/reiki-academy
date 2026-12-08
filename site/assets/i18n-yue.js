@@ -7,7 +7,7 @@ window.REIKI_I18N_YUE = {
     "gateP3": "本系統不提供在線點化、證書頒發或治療保證。任何效果均屬個人主觀體驗，因人而異。",
     "gateAccept": "我明白，進入系統",
     "brandName": "Usui Reiki 四級教學",
-    "brandSub": "神聖本源 · 隨身修習",
+    "brandSub": "神聖本源 · 五語隨身修習",
     "themeBtn": "日間",
     "homeTitle": "四級修習路徑",
     "homeLede": "由基礎到導師，按自己節奏閱讀。進度同書籤自動存喺本機，離線都睇到。",
